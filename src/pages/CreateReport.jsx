@@ -803,6 +803,15 @@ export default function CreateReport() {
     setTimeout(() => textareaRef.current?.focus(), 0);
   };
 
+  // Grow the chat box with its text (typed or spoken), up to its max height, then scroll.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+    if (isListening) el.scrollTop = el.scrollHeight; // keep the newest spoken words in view
+  }, [input, isListening]);
+
   useEffect(() => {
     if (sendAfterVoiceRef.current && !isListening && !isTranscribing) {
       sendAfterVoiceRef.current = false;
@@ -1080,33 +1089,39 @@ export default function CreateReport() {
       </div>
 
       <div className="border-t bg-card px-4 py-4">
-        <div className="max-w-3xl mx-auto flex gap-2 items-end">
+        {/* Text on top at full width, growing with what is typed or spoken; buttons in a
+            row underneath — so a long answer stays readable instead of scrolling out of a
+            one-line box. */}
+        <div className="max-w-3xl mx-auto rounded-xl border border-input bg-background shadow-sm focus-within:ring-1 focus-within:ring-ring">
           <Textarea
             ref={textareaRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={isListening ? "Listening… speak now" : isTranscribing ? "Writing what you said…" : "Type or speak your answer…"}
-            className="resize-none min-h-[44px] max-h-32 text-sm placeholder:whitespace-nowrap placeholder:overflow-hidden placeholder:text-ellipsis"
+            className="resize-none min-h-[48px] max-h-[40vh] overflow-y-auto border-0 shadow-none focus-visible:ring-0 px-4 pt-3 pb-1 text-sm leading-relaxed"
             rows={1}
             disabled={isThinking || isGenerating}
           />
-          <VoiceInputButton
-            ref={voiceRef}
-            value={input}
-            onChange={setInput}
-            disabled={isThinking || isGenerating}
-            onListeningChange={setIsListening}
-            onTranscribingChange={setIsTranscribing}
-          />
-          <Button
-            onClick={sendMessage}
-            disabled={!input.trim() || isThinking || isGenerating}
-            size="icon"
-            className="h-11 w-11 flex-shrink-0"
-          >
-            <Send className="w-4 h-4" />
-          </Button>
+          <div className="flex items-center justify-end gap-2 px-2 pb-2">
+            <VoiceInputButton
+              ref={voiceRef}
+              value={input}
+              onChange={setInput}
+              disabled={isThinking || isGenerating}
+              onListeningChange={setIsListening}
+              onTranscribingChange={setIsTranscribing}
+            />
+            <Button
+              onClick={sendMessage}
+              disabled={!input.trim() || isThinking || isGenerating}
+              size="icon"
+              className="h-9 w-9 flex-shrink-0 rounded-lg"
+              aria-label="Send"
+            >
+              <Send className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
         {isListening ? (
           <p className="text-center text-xs font-medium text-red-600 mt-2 flex items-center justify-center gap-1.5">

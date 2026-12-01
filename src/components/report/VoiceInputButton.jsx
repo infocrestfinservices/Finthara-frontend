@@ -387,7 +387,7 @@ const VoiceInputButton = forwardRef(function VoiceInputButton(
           variant="outline"
           onClick={() => setLang(nextLang.code)}
           disabled={disabled || listening}
-          className="h-11 w-11 flex-shrink-0 px-0 text-xs font-semibold"
+          className="h-9 w-9 flex-shrink-0 rounded-lg px-0 text-xs font-semibold"
           title={`Voice language: ${lang === "hi-IN" ? "Hindi" : "English"} (tap to switch)`}
         >
           {LANGS.find((l) => l.code === lang).label}
@@ -399,7 +399,7 @@ const VoiceInputButton = forwardRef(function VoiceInputButton(
         size="icon"
         onClick={() => (listening ? stop(false) : start())}
         disabled={disabled || transcribing}
-        className={`h-11 w-11 flex-shrink-0 ${listening ? "animate-pulse" : ""}`}
+        className={`h-9 w-9 flex-shrink-0 rounded-lg ${listening ? "animate-pulse" : ""}`}
         title={transcribing ? "Converting to text…" : listening ? "Stop listening" : "Speak your answer"}
         aria-label={transcribing ? "Converting to text" : listening ? "Stop listening" : "Speak your answer"}
       >
