@@ -544,6 +544,10 @@ export default function CreateReport() {
   const [isThinking, setIsThinking] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  // Enter pressed while the mic is still on: finish the recording, then send the accurate
+  // transcript (not the rough live preview that is in the box at that moment).
+  const voiceRef = useRef(null);
+  const sendAfterVoiceRef = useRef(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatingStep, setGeneratingStep] = useState(0);
   const [elapsed, setElapsed] = useState(0);
@@ -580,8 +584,13 @@ export default function CreateReport() {
   }, [isThinking, isGenerating, selectedTemplate]);
 
   const sendMessage = async () => {
+    if (isListening || isTranscribing) {
+      sendAfterVoiceRef.current = true;
+      voiceRef.current?.finish();
+      return;
+    }
     const text = input.trim();
-    if (!text || isThinking || isGenerating || isTranscribing) return;
+    if (!text || isThinking || isGenerating) return;
 
     const newMessages = [...messages, { role: "user", content: text }];
     setMessages(newMessages);
@@ -793,6 +802,13 @@ export default function CreateReport() {
     setMessages((prev) => prev.slice(0, i));
     setTimeout(() => textareaRef.current?.focus(), 0);
   };
+
+  useEffect(() => {
+    if (sendAfterVoiceRef.current && !isListening && !isTranscribing) {
+      sendAfterVoiceRef.current = false;
+      sendMessage();
+    }
+  }, [isListening, isTranscribing]);
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -1076,6 +1092,7 @@ export default function CreateReport() {
             disabled={isThinking || isGenerating}
           />
           <VoiceInputButton
+            ref={voiceRef}
             value={input}
             onChange={setInput}
             disabled={isThinking || isGenerating}
@@ -1084,7 +1101,7 @@ export default function CreateReport() {
           />
           <Button
             onClick={sendMessage}
-            disabled={!input.trim() || isThinking || isGenerating || isTranscribing}
+            disabled={!input.trim() || isThinking || isGenerating}
             size="icon"
             className="h-11 w-11 flex-shrink-0"
           >

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Mic, MicOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
@@ -42,7 +42,12 @@ function pickMime() {
 
 const join = (...parts) => parts.map((p) => p.trim()).filter(Boolean).join(" ");
 
-export default function VoiceInputButton({ value, onChange, disabled, onListeningChange, onTranscribingChange }) {
+// The ref exposes finish(): stop listening and keep what was said (the chat calls it when
+// Enter is pressed mid-speech, so the accurate text is sent rather than the rough preview).
+const VoiceInputButton = forwardRef(function VoiceInputButton(
+  { value, onChange, disabled, onListeningChange, onTranscribingChange },
+  ref
+) {
   const { toast } = useToast();
   // null = no engine available (no button); starts on browser if it has one, and moves to
   // server once the backend confirms it can transcribe.
@@ -109,6 +114,7 @@ export default function VoiceInputButton({ value, onChange, disabled, onListenin
         m.previewText = join(kept, fin, interim);
         m.heard = true;
         m.lastVoice = Date.now();
+        m.lastWord = m.lastVoice;
         onChange(join(base, m.previewText));
       };
       rec.onerror = () => {};
@@ -157,7 +163,11 @@ export default function VoiceInputButton({ value, onChange, disabled, onListenin
           m.heard = true;
           m.lastVoice = now;
         }
-        if (m.heard && now - m.lastVoice > SILENCE_MS) stopServer(false);
+        // Once the live preview is producing words, "finished" means no new words for a
+        // while — background noise (a fan, traffic) keeps the level up and would otherwise
+        // stop the recording from ever ending. Without a preview, fall back to the level.
+        const quietFor = m.lastWord ? now - m.lastWord : now - m.lastVoice;
+        if (m.heard && quietFor > SILENCE_MS) stopServer(false);
         else if (!m.heard && now - t0 > NO_SPEECH_MS) {
           m.noSpeech = true;
           stopServer(true);
@@ -191,7 +201,7 @@ export default function VoiceInputButton({ value, onChange, disabled, onListenin
     const chunks = [];
     const m = {
       recorder, stream, discard: false, timer: null, vadTimer: null, audioCtx: null,
-      preview: null, previewText: "", heard: false, lastVoice: Date.now(), noSpeech: false,
+      preview: null, previewText: "", heard: false, lastVoice: Date.now(), lastWord: 0, noSpeech: false,
     };
     recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     recorder.onstop = async () => {
@@ -361,6 +371,7 @@ export default function VoiceInputButton({ value, onChange, disabled, onListenin
   useEffect(() => {
     if (disabled && status === "listening") stop(true);
   }, [disabled]);
+  useImperativeHandle(ref, () => ({ finish: () => stop(false) }));
 
   if (!mode) return null;
 
@@ -402,4 +413,6 @@ export default function VoiceInputButton({ value, onChange, disabled, onListenin
       </Button>
     </>
   );
-}
+});
+
+export default VoiceInputButton;
