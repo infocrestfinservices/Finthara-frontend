@@ -543,6 +543,7 @@ export default function CreateReport() {
   const [copiedIdx, setCopiedIdx] = useState(null);
   const [isThinking, setIsThinking] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatingStep, setGeneratingStep] = useState(0);
   const [elapsed, setElapsed] = useState(0);
@@ -580,7 +581,7 @@ export default function CreateReport() {
 
   const sendMessage = async () => {
     const text = input.trim();
-    if (!text || isThinking || isGenerating) return;
+    if (!text || isThinking || isGenerating || isTranscribing) return;
 
     const newMessages = [...messages, { role: "user", content: text }];
     setMessages(newMessages);
@@ -1069,8 +1070,8 @@ export default function CreateReport() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={isListening ? "Listening… speak now" : "Describe your business idea or answer the question above..."}
-            className="resize-none min-h-[44px] max-h-32 text-sm"
+            placeholder={isListening ? "Listening… speak now" : isTranscribing ? "Writing what you said…" : "Type or speak your answer…"}
+            className="resize-none min-h-[44px] max-h-32 text-sm placeholder:whitespace-nowrap placeholder:overflow-hidden placeholder:text-ellipsis"
             rows={1}
             disabled={isThinking || isGenerating}
           />
@@ -1079,10 +1080,11 @@ export default function CreateReport() {
             onChange={setInput}
             disabled={isThinking || isGenerating}
             onListeningChange={setIsListening}
+            onTranscribingChange={setIsTranscribing}
           />
           <Button
             onClick={sendMessage}
-            disabled={!input.trim() || isThinking || isGenerating}
+            disabled={!input.trim() || isThinking || isGenerating || isTranscribing}
             size="icon"
             className="h-11 w-11 flex-shrink-0"
           >
@@ -1092,7 +1094,12 @@ export default function CreateReport() {
         {isListening ? (
           <p className="text-center text-xs font-medium text-red-600 mt-2 flex items-center justify-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
-            Listening… speak now · tap the mic again to stop
+            Listening… stops when you pause · then press Enter to send
+          </p>
+        ) : isTranscribing ? (
+          <p className="text-center text-xs font-medium text-muted-foreground mt-2 flex items-center justify-center gap-1.5">
+            <Loader2 className="w-3 h-3 animate-spin" />
+            Writing what you said…
           </p>
         ) : (
           <p className="text-center text-xs text-muted-foreground mt-2">Press Enter to send · Shift+Enter for new line · Tap the mic to speak</p>
