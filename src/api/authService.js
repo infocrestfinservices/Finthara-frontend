@@ -39,17 +39,22 @@ async function request(path, { method = "POST", body, token } = {}) {
       signal: controller.signal,
     });
   } catch (err) {
-    if (err.name === "AbortError") {
-      throw new Error("The server took too long to respond. Please try again.");
-    }
-    throw new Error("Cannot reach the server. Please check your connection and try again.");
+    // status 0 = never got an answer, so callers can tell "offline / cancelled" apart from
+    // "the server said no".
+    const e = new Error(err.name === "AbortError"
+      ? "The server took too long to respond. Please try again."
+      : "Cannot reach the server. Please check your connection and try again.");
+    e.status = 0;
+    throw e;
   } finally {
     clearTimeout(timer);
   }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(extractError(data, `Request failed (${response.status})`));
+    const e = new Error(extractError(data, `Request failed (${response.status})`));
+    e.status = response.status;
+    throw e;
   }
   return data;
 }
