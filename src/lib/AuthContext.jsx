@@ -77,9 +77,18 @@ export const AuthProvider = ({ children }) => {
       persistSession(null, sessionUser);
       setUser(sessionUser);
       if (me.theme_preference) setTheme(me.theme_preference);
-    } catch {
-      clearSession();
-      setUser(null);
+    } catch (err) {
+      // Only a server that says the token is bad ends the session. Anything else — offline,
+      // a timeout, or the request being cancelled — keeps the stored login. Firefox in
+      // particular fails an in-flight request when the page navigates (login() starts this
+      // check and Login.jsx reloads straight after), and clearing here on that error used to
+      // delete the brand-new token, so Firefox users landed back on /login after signing in.
+      if (err?.status === 401 || err?.status === 403) {
+        clearSession();
+        setUser(null);
+      } else {
+        setUser(readStoredUser());
+      }
     } finally {
       setAuthChecked(true);
       setIsLoadingAuth(false);

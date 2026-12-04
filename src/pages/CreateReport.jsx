@@ -548,6 +548,11 @@ export default function CreateReport() {
   const [copiedIdx, setCopiedIdx] = useState(null);
   const [isThinking, setIsThinking] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  // Enter pressed while the mic is still on: finish the recording, then send the accurate
+  // transcript (not the rough live preview that is in the box at that moment).
+  const voiceRef = useRef(null);
+  const sendAfterVoiceRef = useRef(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatingStep, setGeneratingStep] = useState(0);
   const [elapsed, setElapsed] = useState(0);
@@ -584,6 +589,11 @@ export default function CreateReport() {
   }, [isThinking, isGenerating, selectedTemplate]);
 
   const sendMessage = async () => {
+    if (isListening || isTranscribing) {
+      sendAfterVoiceRef.current = true;
+      voiceRef.current?.finish();
+      return;
+    }
     const text = input.trim();
     if (!text || isThinking || isGenerating) return;
 
@@ -814,6 +824,22 @@ export default function CreateReport() {
     setMessages((prev) => prev.slice(0, i));
     setTimeout(() => textareaRef.current?.focus(), 0);
   };
+
+  // Grow the chat box with its text (typed or spoken), up to its max height, then scroll.
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+    if (isListening) el.scrollTop = el.scrollHeight; // keep the newest spoken words in view
+  }, [input, isListening]);
+
+  useEffect(() => {
+    if (sendAfterVoiceRef.current && !isListening && !isTranscribing) {
+      sendAfterVoiceRef.current = false;
+      sendMessage();
+    }
+  }, [isListening, isTranscribing]);
 
   const handleKeyDown = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -1085,36 +1111,49 @@ export default function CreateReport() {
       </div>
 
       <div className="border-t bg-card px-4 py-4">
-        <div className="max-w-3xl mx-auto flex gap-2 items-end">
+        {/* Text on top at full width, growing with what is typed or spoken; buttons in a
+            row underneath — so a long answer stays readable instead of scrolling out of a
+            one-line box. */}
+        <div className="max-w-3xl mx-auto rounded-xl border border-input bg-background shadow-sm focus-within:ring-1 focus-within:ring-ring">
           <Textarea
             ref={textareaRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={isListening ? "Listening… speak now" : "Describe your business idea or answer the question above..."}
-            className="resize-none min-h-[44px] max-h-32 text-sm"
+            placeholder={isListening ? "Listening… speak now" : isTranscribing ? "Writing what you said…" : "Type or speak your answer…"}
+            className="resize-none min-h-[48px] max-h-[40vh] overflow-y-auto border-0 shadow-none focus-visible:ring-0 px-4 pt-3 pb-1 text-sm leading-relaxed"
             rows={1}
             disabled={isThinking || isGenerating}
           />
-          <VoiceInputButton
-            value={input}
-            onChange={setInput}
-            disabled={isThinking || isGenerating}
-            onListeningChange={setIsListening}
-          />
-          <Button
-            onClick={sendMessage}
-            disabled={!input.trim() || isThinking || isGenerating}
-            size="icon"
-            className="h-11 w-11 flex-shrink-0"
-          >
-            <Send className="w-4 h-4" />
-          </Button>
+          <div className="flex items-center justify-end gap-2 px-2 pb-2">
+            <VoiceInputButton
+              ref={voiceRef}
+              value={input}
+              onChange={setInput}
+              disabled={isThinking || isGenerating}
+              onListeningChange={setIsListening}
+              onTranscribingChange={setIsTranscribing}
+            />
+            <Button
+              onClick={sendMessage}
+              disabled={!input.trim() || isThinking || isGenerating}
+              size="icon"
+              className="h-9 w-9 flex-shrink-0 rounded-lg"
+              aria-label="Send"
+            >
+              <Send className="w-4 h-4" />
+            </Button>
+          </div>
         </div>
         {isListening ? (
           <p className="text-center text-xs font-medium text-red-600 mt-2 flex items-center justify-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
-            Listening… speak now · tap the mic again to stop
+            Listening… stops when you pause · then press Enter to send
+          </p>
+        ) : isTranscribing ? (
+          <p className="text-center text-xs font-medium text-muted-foreground mt-2 flex items-center justify-center gap-1.5">
+            <Loader2 className="w-3 h-3 animate-spin" />
+            Writing what you said…
           </p>
         ) : (
           <p className="text-center text-xs text-muted-foreground mt-2">Press Enter to send · Shift+Enter for new line · Tap the mic to speak</p>
