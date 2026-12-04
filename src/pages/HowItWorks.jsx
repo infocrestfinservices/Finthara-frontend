@@ -59,53 +59,6 @@ const ENGINE = [
 
 export default function HowItWorksPage() {
   return (
-    <>
-    <Helmet>
-            <title>How to Create a CMA Report Online | Finthara</title>
-    
-            <meta
-              name="description"
-              content="Learn how to create bank-ready CMA and project reports with Finthara. Generate financial projections, DSCR, IRR and detailed reports in minutes."
-            />
-    
-            <meta name="robots" content="index, follow" />
-    
-            <link
-              rel="canonical"
-              href="https://www.finthara.com/"
-            />
-    
-            {/* Open Graph */}
-            <meta
-              property="og:title"
-              content="How to Create a CMA Report Online | Finthara"
-            />
-            <meta
-              property="og:description"
-              content="Learn how to create bank-ready CMA and project reports with Finthara. Generate financial projections, DSCR, IRR and detailed reports in minutes."
-            />
-            <meta property="og:url" content="https://www.finthara.com/" />
-            <meta property="og:type" content="website" />
-            <meta
-              property="og:image"
-              content="https://www.finthara.com/og-image.jpg"
-            />
-    
-            {/* Twitter */}
-            <meta name="twitter:card" content="summary_large_image" />
-            <meta
-              name="twitter:title"
-              content="How to Create a CMA Report Online | Finthara"
-            />
-            <meta
-              name="twitter:description"
-              content="Learn how to create bank-ready CMA and project reports with Finthara. Generate financial projections, DSCR, IRR and detailed reports in minutes."
-            />
-            <meta
-              name="twitter:image"
-              content="https://www.finthara.com/og-image.jpg"
-            />
-          </Helmet>
     <div className="min-h-screen bg-background">
       <LandingNavbar />
 
@@ -249,6 +202,5 @@ export default function HowItWorksPage() {
 
       <LandingFooter />
     </div>
-    </>
   );
 }

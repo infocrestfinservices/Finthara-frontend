@@ -135,54 +135,6 @@ const FAQ = [
 
 export default function FeaturesPage() {
   return (
-<>
-    <Helmet>
-            <title>CMA Report Generator Features | Finthara</title>
-    
-            <meta
-              name="description"
-              content="Discover Finthara's AI-powered features for creating bank-ready CMA reports, financial projections, DSCR and IRR calculations, and project reports."
-            />
-    
-            <meta name="robots" content="index, follow" />
-    
-            <link
-              rel="canonical"
-              href="https://www.finthara.com/"
-            />
-    
-            {/* Open Graph */}
-            <meta
-              property="og:title"
-              content="CMA Report Generator Features | Finthara"
-            />
-            <meta
-              property="og:description"
-              content="Discover Finthara's AI-powered features for creating bank-ready CMA reports, financial projections, DSCR and IRR calculations, and project reports."
-            />
-            <meta property="og:url" content="https://www.finthara.com/" />
-            <meta property="og:type" content="website" />
-            <meta
-              property="og:image"
-              content="https://www.finthara.com/og-image.jpg"
-            />
-    
-            {/* Twitter */}
-            <meta name="twitter:card" content="summary_large_image" />
-            <meta
-              name="twitter:title"
-              content="CMA Report Generator Features | Finthara"
-            />
-            <meta
-              name="twitter:description"
-              content="Discover Finthara's AI-powered features for creating bank-ready CMA reports, financial projections, DSCR and IRR calculations, and project reports."
-            />
-            <meta
-              name="twitter:image"
-              content="https://www.finthara.com/og-image.jpg"
-            />
-          </Helmet>
-
     <div className="min-h-screen bg-background">
       <LandingNavbar />
 
@@ -344,7 +296,6 @@ export default function FeaturesPage() {
 
       <LandingFooter />
     </div>
-    </>
   );
 }
 

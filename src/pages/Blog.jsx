@@ -114,53 +114,6 @@ export default function BlogPage() {
     }`;
 
   return (
-    <>
-    <Helmet>
-            <title>CMA Reports & Financial Guides | Finthara Blog</title>
-    
-            <meta
-              name="description"
-              content="Explore Finthara's blog for expert guides on CMA reports, bank project reports, financial projections, DSCR, IRR calculations and business finance."
-            />
-    
-            <meta name="robots" content="index, follow" />
-    
-            <link
-              rel="canonical"
-              href="https://www.finthara.com/"
-            />
-    
-            {/* Open Graph */}
-            <meta
-              property="og:title"
-              content="CMA Reports & Financial Guides | Finthara Blog"
-            />
-            <meta
-              property="og:description"
-              content="Explore Finthara's blog for expert guides on CMA reports, bank project reports, financial projections, DSCR, IRR calculations and business finance."
-            />
-            <meta property="og:url" content="https://www.finthara.com/" />
-            <meta property="og:type" content="website" />
-            <meta
-              property="og:image"
-              content="https://www.finthara.com/og-image.jpg"
-            />
-    
-            {/* Twitter */}
-            <meta name="twitter:card" content="summary_large_image" />
-            <meta
-              name="twitter:title"
-              content="CMA Reports & Financial Guides | Finthara Blog"
-            />
-            <meta
-              name="twitter:description"
-              content="Explore Finthara's blog for expert guides on CMA reports, bank project reports, financial projections, DSCR, IRR calculations and business finance."
-            />
-            <meta
-              name="twitter:image"
-              content="https://www.finthara.com/og-image.jpg"
-            />
-          </Helmet>
     <div className="min-h-screen" style={{ backgroundColor: BLOG_BG }}>
       <LandingNavbar />
 
@@ -223,6 +176,5 @@ export default function BlogPage() {
 
       <LandingFooter />
     </div>
-    </>
   );
 }
