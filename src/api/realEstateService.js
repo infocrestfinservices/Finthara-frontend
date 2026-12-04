@@ -14,12 +14,12 @@ export const REAL_ESTATE_CARD_ID = "real_estate";
 // The card shown in the Bank Loan template chooser, only when the switch is ON.
 export const REAL_ESTATE_TEMPLATE = {
   id: REAL_ESTATE_CARD_ID,
-  label: "Real Estate (Residential)",
+  label: "Real Estate",
   icon: "🏠",
   color: "#0f766e",
   lightColor: "#f0fdfa",
-  description: "Flats, villas, row houses and plotted projects built to sell — a 60-month model",
-  examples: ["Residential apartment project", "Villa project", "Row houses", "Plotted development"],
+  description: "Residential (built to sell), commercial (built to lease) or both in one project — a 60-month model",
+  examples: ["Flats & villas to sell", "Offices & shops to lease", "Flats + shops (mixed)"],
   contextHint: "This is a residential real estate DEVELOPMENT project built to sell. Follow the real estate questions exactly.",
   extraSections: { short: [], long: [] },
 };
