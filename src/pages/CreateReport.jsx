@@ -11,6 +11,8 @@ import TemplateSelector from "@/components/report/TemplateSelector";
 import TemplateInputForm from "@/components/report/TemplateInputForm";
 import VoiceInputButton from "@/components/report/VoiceInputButton";
 import { FEASIBILITY_SYSTEM_PROMPT } from "@/lib/feasibilityPrompt";
+import { REAL_ESTATE_BANK_LOAN_SYSTEM_PROMPT } from "@/lib/realEstatePrompt";
+import { REAL_ESTATE_CARD_ID } from "@/api/realEstateService";
 
 const SYSTEM_PROMPT = `You are a friendly project report assistant. Your job is to gather information from the user to create a professional project report.
 
@@ -537,6 +539,9 @@ export default function CreateReport() {
   const purposeParam = searchParams.get("purpose");
   const isFeasibility = purposeParam === "feasibility_study";
   const systemPrompt = isFeasibility ? FEASIBILITY_SYSTEM_PROMPT : SYSTEM_PROMPT;
+  // Kept under a second name so sendMessage can pick the Real Estate prompt without
+  // changing the line above (Real Estate card only; every other path is unchanged).
+  const baseSystemPrompt = systemPrompt;
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
@@ -588,6 +593,10 @@ export default function CreateReport() {
     setIsThinking(true);
 
     try {
+      // The Real Estate card (shown only when the backend switch is ON) has its own
+      // questions; any other card keeps the prompt it always had.
+      const isRealEstate = selectedTemplate?.id === REAL_ESTATE_CARD_ID;
+      const systemPrompt = isRealEstate ? REAL_ESTATE_BANK_LOAN_SYSTEM_PROMPT : baseSystemPrompt;
       const conversationHistory = newMessages.map(m => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`).join("\n\n");
       const templateContext = selectedTemplate ? `\nTEMPLATE CONTEXT: ${selectedTemplate.contextHint}\n` : "";
 
@@ -608,6 +617,19 @@ export default function CreateReport() {
           // the Feasibility workbook, and "cma_india" would fold it onto the CMA purpose.
           parsed.data.purpose = "feasibility_study";
           parsed.data.financial_format = "standard";
+        }
+        if (isRealEstate) {
+          // Real Estate is a Bank Loan industry. The marker below is what routes the
+          // project to the 60-month Residential model on the backend (and only while the
+          // backend switch is ON); the industry name alone never does.
+          parsed.data.purpose = "bank_loan";
+          parsed.data.industry = "Real Estate";
+          parsed.data.sub_industry = ((seg) => (seg.includes("mixed") || (seg.includes("resid") && seg.includes("commerc")) ? "Mixed-Use Real Estate" : seg.includes("commerc") ? "Commercial Real Estate" : "Residential Real Estate"))(String(parsed.data.purpose_answers?.property_segment || "").toLowerCase());
+          parsed.data.financial_format = parsed.data.financial_format || "standard";
+          parsed.data.purpose_answers = {
+            ...(parsed.data.purpose_answers || {}),
+            real_estate_model: "residential",
+          };
         }
         setCollectedData(parsed.data);
         setMessages(prev => [...prev, {
