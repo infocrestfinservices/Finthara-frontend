@@ -231,8 +231,8 @@ IMPORTANT RULES:
 // Not imported anywhere yet.
 export const REAL_ESTATE_BANK_LOAN_SYSTEM_PROMPT = REAL_ESTATE_SYSTEM_PROMPT
   .replace(
-    "preparing a RESIDENTIAL REAL ESTATE FEASIBILITY REPORT: it tells a developer whether a housing project is worth building",
-    "preparing a BANK LOAN REPORT for a RESIDENTIAL REAL ESTATE project: it shows a lender, month by month, whether a housing project can repay its construction loan, and tells the developer whether the project is worth building")
+    "preparing a RESIDENTIAL REAL ESTATE FEASIBILITY REPORT: it tells a developer whether a housing project is worth building — what it will cost, what it will sell for,",
+    "preparing a BANK LOAN REPORT for a REAL ESTATE project — RESIDENTIAL (built to sell), COMMERCIAL (built to lease) or MIXED (both in one project): it shows a lender, month by month, whether the project can repay its construction loan, and tells the developer whether the project is worth building — what it will cost, what it will earn from sales or rent,")
   .replace(
     "**Long** — the full feasibility report:",
     "**Long** — the full bank loan report:")

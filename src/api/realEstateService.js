@@ -20,7 +20,7 @@ export const REAL_ESTATE_TEMPLATE = {
   lightColor: "#f0fdfa",
   description: "Residential (built to sell), commercial (built to lease) or both in one project — a 60-month model",
   examples: ["Flats & villas to sell", "Offices & shops to lease", "Flats + shops (mixed)"],
-  contextHint: "This is a residential real estate DEVELOPMENT project built to sell. Follow the real estate questions exactly.",
+  contextHint: "This is a real estate DEVELOPMENT project: residential (built to sell), commercial (built to lease) or mixed (both). Do not assume which one; ask, then follow the real estate questions exactly.",
   extraSections: { short: [], long: [] },
 };
 
