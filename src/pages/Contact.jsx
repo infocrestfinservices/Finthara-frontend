@@ -9,7 +9,6 @@ import { useSearchParams } from "react-router-dom";
 import { LandingNavbar, LandingFooter } from "@/components/landing";
 import ContactForm from "@/components/ContactForm";
 import { SUPPORT_EMAIL } from "@/lib/company";
-import { Helmet } from "react-helmet-async";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://127.0.0.1:8000";
 
@@ -28,6 +27,7 @@ export default function Contact() {
   return (
     <>
     <Helmet>
+  {/* Basic SEO */}
   <title>Contact Finthara | Get Help with CMA & Project Reports</title>
 
   <meta
@@ -42,22 +42,25 @@ export default function Contact() {
     href="https://www.finthara.com/contact"
   />
 
-  <meta
-    property="og:title"
-    content="Contact Finthara | Get Help with CMA & Project Reports"
-  />
-
+  {/* Open Graph / Facebook */}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Contact Finthara | Get Help with CMA & Project Reports" />
   <meta
     property="og:description"
     content="Contact Finthara for assistance with CMA reports, project reports and financial projections."
   />
+  <meta property="og:url" content="https://www.finthara.com/contact" />
+  <meta property="og:site_name" content="Finthara" />
+  <meta property="og:image" content="https://www.finthara.com/og-image.jpg" />
 
+  {/* Twitter / X */}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Contact Finthara | Get Help with CMA & Project Reports" />
   <meta
-    property="og:url"
-    content="https://www.finthara.com/contact"
+    name="twitter:description"
+    content="Contact Finthara for assistance with CMA reports, project reports and financial projections."
   />
-
-  <meta property="og:type" content="website" />
+  <meta name="twitter:image" content="https://www.finthara.com/og-image.jpg" />
 </Helmet>
 
     <div className="min-h-screen bg-background flex flex-col">

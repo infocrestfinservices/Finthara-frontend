@@ -60,37 +60,41 @@ export default function Login() {
         }
       >
         <Helmet>
-        <title>Login to Finthara | Access Your Account</title>
+  {/* Basic SEO */}
+  <title>Login to Finthara | Access Your Account</title>
 
-        <meta
-          name="description"
-          content="Log in to your Finthara account to access your AI-powered CMA reports, financial projections and project report dashboard."
-        />
+  <meta
+    name="description"
+    content="Log in to your Finthara account to access your AI-powered CMA reports, financial projections and project report dashboard."
+  />
 
-        <meta name="robots" content="noindex, follow" />
+  <meta name="robots" content="noindex, follow" />
 
-        <link
-          rel="canonical"
-          href="https://www.finthara.com/login"
-        />
+  <link
+    rel="canonical"
+    href="https://www.finthara.com/login"
+  />
 
-        <meta
-          property="og:title"
-          content="Login to Finthara | Access Your Account"
-        />
+  {/* Open Graph / Facebook */}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Login to Finthara | Access Your Account" />
+  <meta
+    property="og:description"
+    content="Log in to Finthara to access your CMA reports, financial projections and project reports."
+  />
+  <meta property="og:url" content="https://www.finthara.com/login" />
+  <meta property="og:site_name" content="Finthara" />
+  <meta property="og:image" content="https://www.finthara.com/og-image.jpg" />
 
-        <meta
-          property="og:description"
-          content="Access your Finthara account and manage your financial project reports."
-        />
-
-        <meta
-          property="og:url"
-          content="https://www.finthara.com/login"
-        />
-
-        <meta property="og:type" content="website" />
-      </Helmet>
+  {/* Twitter / X */}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Login to Finthara | Access Your Account" />
+  <meta
+    name="twitter:description"
+    content="Log in to Finthara to access your CMA reports, financial projections and project reports."
+  />
+  <meta name="twitter:image" content="https://www.finthara.com/og-image.jpg" />
+</Helmet>
 
         {error && (
           <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
@@ -172,38 +176,44 @@ export default function Login() {
         </>
       }
     >
-<Helmet>
-        <title>Login to Finthara | Access Your Account</title>
 
-        <meta
-          name="description"
-          content="Log in to your Finthara account to access your AI-powered CMA reports, financial projections and project report dashboard."
-        />
+      <Helmet>
+  {/* Basic SEO */}
+  <title>Login to Finthara | Access Your Account</title>
 
-        <meta name="robots" content="noindex, follow" />
+  <meta
+    name="description"
+    content="Log in to your Finthara account to access your AI-powered CMA reports, financial projections and project report dashboard."
+  />
 
-        <link
-          rel="canonical"
-          href="https://www.finthara.com/login"
-        />
+  <meta name="robots" content="noindex, follow" />
 
-        <meta
-          property="og:title"
-          content="Login to Finthara | Access Your Account"
-        />
+  <link
+    rel="canonical"
+    href="https://www.finthara.com/login"
+  />
 
-        <meta
-          property="og:description"
-          content="Access your Finthara account and manage your financial project reports."
-        />
+  {/* Open Graph / Facebook */}
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Login to Finthara | Access Your Account" />
+  <meta
+    property="og:description"
+    content="Log in to Finthara to access your CMA reports, financial projections and project reports."
+  />
+  <meta property="og:url" content="https://www.finthara.com/login" />
+  <meta property="og:site_name" content="Finthara" />
+  <meta property="og:image" content="https://www.finthara.com/og-image.jpg" />
 
-        <meta
-          property="og:url"
-          content="https://www.finthara.com/login"
-        />
+  {/* Twitter / X */}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Login to Finthara | Access Your Account" />
+  <meta
+    name="twitter:description"
+    content="Log in to Finthara to access your CMA reports, financial projections and project reports."
+  />
+  <meta name="twitter:image" content="https://www.finthara.com/og-image.jpg" />
+</Helmet>
 
-        <meta property="og:type" content="website" />
-      </Helmet>
 
       {error && (
         <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
