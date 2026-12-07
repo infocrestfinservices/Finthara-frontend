@@ -9,6 +9,7 @@ import { useSearchParams } from "react-router-dom";
 import { LandingNavbar, LandingFooter } from "@/components/landing";
 import ContactForm from "@/components/ContactForm";
 import { SUPPORT_EMAIL } from "@/lib/company";
+import { Helmet } from "react-helmet-async";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://127.0.0.1:8000";
 
