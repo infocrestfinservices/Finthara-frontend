@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { LandingNavbar, LandingFooter } from "@/components/landing";
 import { formatPostDate, readMinutes } from "@/lib/blogPosts";
 import { listPosts, blogImageUrl } from "@/api/blogService";
+import { Helmet } from "react-helmet-async";
 
 // The blog keeps its own fixed palette (navy band over a pale blue-grey page) in both
 // light and dark mode, so its colours are set here rather than from the theme tokens.
@@ -114,6 +115,63 @@ export default function BlogPage() {
     }`;
 
   return (
+
+    <>
+      <Helmet>
+        <title>
+          CMA Reports & Financial Guides | Finthara Blog
+        </title>
+
+        <meta
+          name="description"
+          content="Explore Finthara's blog for expert guides on CMA reports, bank project reports, financial projections, DSCR, IRR calculations and business finance."
+        />
+
+        <meta
+          name="robots"
+          content="index, follow, max-image-preview:large"
+        />
+
+        <link
+          rel="canonical"
+          href="https://www.finthara.com/blog"
+        />
+
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta
+          property="og:title"
+          content="CMA Reports & Financial Guides | Finthara Blog"
+        />
+        <meta
+          property="og:description"
+          content="Explore guides and insights on CMA reports, financial projections and bank-ready project reports."
+        />
+        <meta
+          property="og:url"
+          content="https://www.finthara.com/blog"
+        />
+        <meta
+          property="og:image"
+          content="https://www.finthara.com/og-image.jpg"
+        />
+
+        {/* Twitter */}
+        <meta
+          name="twitter:card"
+          content="summary_large_image"
+        />
+        <meta
+          name="twitter:title"
+          content="CMA Reports & Financial Guides | Finthara Blog"
+        />
+        <meta
+          name="twitter:description"
+          content="Read useful guides on CMA reports, financial projections and business finance."
+        />
+      </Helmet>
+    
+
     <div className="min-h-screen" style={{ backgroundColor: BLOG_BG }}>
       <LandingNavbar />
 
@@ -176,5 +234,6 @@ export default function BlogPage() {
 
       <LandingFooter />
     </div>
+    </>
   );
 }
