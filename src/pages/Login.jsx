@@ -58,6 +58,39 @@ export default function Login() {
           </button>
         }
       >
+        <Helmet>
+        <title>Login to Finthara | Access Your Account</title>
+
+        <meta
+          name="description"
+          content="Log in to your Finthara account to access your AI-powered CMA reports, financial projections and project report dashboard."
+        />
+
+        <meta name="robots" content="noindex, follow" />
+
+        <link
+          rel="canonical"
+          href="https://www.finthara.com/login"
+        />
+
+        <meta
+          property="og:title"
+          content="Login to Finthara | Access Your Account"
+        />
+
+        <meta
+          property="og:description"
+          content="Access your Finthara account and manage your financial project reports."
+        />
+
+        <meta
+          property="og:url"
+          content="https://www.finthara.com/login"
+        />
+
+        <meta property="og:type" content="website" />
+      </Helmet>
+
         {error && (
           <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
             {error}
@@ -138,6 +171,39 @@ export default function Login() {
         </>
       }
     >
+<Helmet>
+        <title>Login to Finthara | Access Your Account</title>
+
+        <meta
+          name="description"
+          content="Log in to your Finthara account to access your AI-powered CMA reports, financial projections and project report dashboard."
+        />
+
+        <meta name="robots" content="noindex, follow" />
+
+        <link
+          rel="canonical"
+          href="https://www.finthara.com/login"
+        />
+
+        <meta
+          property="og:title"
+          content="Login to Finthara | Access Your Account"
+        />
+
+        <meta
+          property="og:description"
+          content="Access your Finthara account and manage your financial project reports."
+        />
+
+        <meta
+          property="og:url"
+          content="https://www.finthara.com/login"
+        />
+
+        <meta property="og:type" content="website" />
+      </Helmet>
+
       {error && (
         <div className="mb-4 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
           {error}
