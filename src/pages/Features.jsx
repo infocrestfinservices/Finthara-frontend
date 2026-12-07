@@ -150,7 +150,7 @@ export default function FeaturesPage() {
     
             <link
               rel="canonical"
-              href="https://www.finthara.com/"
+              href="https://www.finthara.com/features"
             />
     
             {/* Open Graph */}
@@ -162,7 +162,7 @@ export default function FeaturesPage() {
               property="og:description"
               content="Discover Finthara's AI-powered features for creating bank-ready CMA reports, financial projections, DSCR and IRR calculations, and project reports."
             />
-            <meta property="og:url" content="https://www.finthara.com/" />
+            <meta property="og:url" content="https://www.finthara.com/features" />
             <meta property="og:type" content="website" />
             <meta
               property="og:image"
