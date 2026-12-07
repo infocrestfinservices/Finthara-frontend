@@ -8,6 +8,7 @@ import { LogIn, Mail, Loader2 } from "lucide-react";
 import AuthLayout from "@/components/AuthLayout";
 import PasswordInput from "@/components/PasswordInput";
 import { markSplashForNextLoad } from "@/components/SplashScreen";
+import { Helmet } from "react-helmet-async";
 
 export default function Login() {
   const { login, completeTwoFactorLogin } = useAuth();
