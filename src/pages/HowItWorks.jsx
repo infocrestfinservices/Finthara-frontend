@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Helmet } from "react-helmet-async";
 import { LandingNavbar, LandingFooter, PhoneDemo } from "@/components/landing";
 import {
   PencilLine, MessagesSquare, Calculator, LineChart, FileDown,
@@ -59,6 +60,60 @@ const ENGINE = [
 
 export default function HowItWorksPage() {
   return (
+    <>
+      <Helmet>
+        <title>How to Create a CMA Report Online | Finthara</title>
+
+        <meta
+          name="description"
+          content="Learn how to create bank-ready CMA and project reports with Finthara. Generate financial projections, DSCR, IRR and detailed reports in minutes."
+        />
+
+        <meta
+          name="robots"
+          content="index, follow, max-image-preview:large"
+        />
+
+        <link
+          rel="canonical"
+          href="https://www.finthara.com/how-it-works"
+        />
+
+        {/* Open Graph */}
+        <meta property="og:type" content="website" />
+        <meta
+          property="og:title"
+          content="How to Create a CMA Report Online | Finthara"
+        />
+        <meta
+          property="og:description"
+          content="Discover how Finthara helps you create bank-ready CMA reports and financial project reports."
+        />
+        <meta
+          property="og:url"
+          content="https://www.finthara.com/how-it-works"
+        />
+        <meta
+          property="og:image"
+          content="https://www.finthara.com/og-image.jpg"
+        />
+
+        {/* Twitter */}
+        <meta
+          name="twitter:card"
+          content="summary_large_image"
+        />
+        <meta
+          name="twitter:title"
+          content="How to Create a CMA Report Online | Finthara"
+        />
+        <meta
+          name="twitter:description"
+          content="Learn how to generate CMA reports, financial projections and bank-ready project reports with Finthara."
+        />
+      </Helmet>
+    
+
     <div className="min-h-screen bg-background">
       <LandingNavbar />
 
@@ -202,5 +257,6 @@ export default function HowItWorksPage() {
 
       <LandingFooter />
     </div>
+    </>
   );
 }
