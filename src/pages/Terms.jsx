@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 import { LandingNavbar, LandingFooter } from "@/components/landing";
 import { Mail } from "lucide-react";
 import { COMPANY_NAME, SUPPORT_EMAIL, COMPANY_CITY } from "@/lib/company";
+import { Helmet } from "react-helmet-async";
 
 const UPDATED = "21 October 2026";
 
@@ -25,6 +26,60 @@ function Section({ title, children }) {
 
 export default function Terms() {
   return (
+<>
+<Helmet>
+  {/* Basic SEO */}
+  <title>Terms & Conditions | Finthara</title>
+
+  <meta
+    name="description"
+    content="Read Finthara's Terms and Conditions to understand the terms of using our AI-powered CMA report generator, project reporting platform, services and website."
+  />
+
+  <meta name="robots" content="index, follow" />
+
+  <link
+    rel="canonical"
+    href="https://www.finthara.com/terms"
+  />
+
+  {/* Open Graph / Facebook */}
+  <meta property="og:type" content="website" />
+  <meta
+    property="og:title"
+    content="Terms & Conditions | Finthara"
+  />
+  <meta
+    property="og:description"
+    content="Review Finthara's Terms and Conditions for information about using our platform and services."
+  />
+  <meta
+    property="og:url"
+    content="https://www.finthara.com/terms"
+  />
+  <meta property="og:site_name" content="Finthara" />
+  <meta
+    property="og:image"
+    content="https://www.finthara.com/og-image.jpg"
+  />
+
+  {/* Twitter / X */}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta
+    name="twitter:title"
+    content="Terms & Conditions | Finthara"
+  />
+  <meta
+    name="twitter:description"
+    content="Review Finthara's Terms and Conditions for information about using our platform and services."
+  />
+  <meta
+    name="twitter:image"
+    content="https://www.finthara.com/og-image.jpg"
+  />
+</Helmet>
+
+
     <div className="min-h-screen bg-background flex flex-col">
       <LandingNavbar />
 
@@ -189,5 +244,6 @@ export default function Terms() {
 
       <LandingFooter />
     </div>
+    </>
   );
 }

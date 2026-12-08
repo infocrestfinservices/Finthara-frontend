@@ -33,6 +33,7 @@ import { reportStorage } from "@/api/localStorageService";
 import ReportCard from "@/components/report/ReportCard";
 import TeamTab from "@/components/profile/TeamTab";
 import ContactForm from "@/components/ContactForm";
+import { Helmet } from "react-helmet-async";
 
 const day = (iso) =>
   iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—";
@@ -67,6 +68,59 @@ export default function Profile() {
   }, [load, checkUserAuth]);
 
   return (
+<>
+    <Helmet>
+  {/* Basic SEO */}
+  <title>My Profile | Finthara Account Settings</title>
+
+  <meta
+    name="description"
+    content="Manage your Finthara profile and account information. View and update your personal details and account settings securely."
+  />
+
+  <meta name="robots" content="noindex, follow" />
+
+  <link
+    rel="canonical"
+    href="https://www.finthara.com/profile"
+  />
+
+  {/* Open Graph / Facebook */}
+  <meta property="og:type" content="website" />
+  <meta
+    property="og:title"
+    content="My Profile | Finthara Account Settings"
+  />
+  <meta
+    property="og:description"
+    content="Manage your Finthara profile and account information securely."
+  />
+  <meta
+    property="og:url"
+    content="https://www.finthara.com/profile"
+  />
+  <meta property="og:site_name" content="Finthara" />
+  <meta
+    property="og:image"
+    content="https://www.finthara.com/og-image.jpg"
+  />
+
+  {/* Twitter / X */}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta
+    name="twitter:title"
+    content="My Profile | Finthara Account Settings"
+  />
+  <meta
+    name="twitter:description"
+    content="Manage your Finthara profile and account information securely."
+  />
+  <meta
+    name="twitter:image"
+    content="https://www.finthara.com/og-image.jpg"
+  />
+</Helmet>
+
     <div className="min-h-screen bg-background flex flex-col">
       <LandingNavbar />
       <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-10">
@@ -135,6 +189,7 @@ export default function Profile() {
       </main>
       <LandingFooter />
     </div>
+    </>
   );
 }
 

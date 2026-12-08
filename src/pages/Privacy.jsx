@@ -10,6 +10,7 @@ import React from "react";
 import { LandingNavbar, LandingFooter } from "@/components/landing";
 import { Mail } from "lucide-react";
 import { COMPANY_NAME, SUPPORT_EMAIL } from "@/lib/company";
+import { Helmet } from "react-helmet-async";
 
 const UPDATED = "7 October 2026";
 
@@ -24,6 +25,60 @@ function Section({ title, children }) {
 
 export default function Privacy() {
   return (
+<>
+<Helmet>
+  {/* Basic SEO */}
+  <title>Privacy Policy | Finthara – Data Protection & Privacy</title>
+
+  <meta
+    name="description"
+    content="Read Finthara's Privacy Policy to understand how we collect, use, store and protect your personal information when you use our CMA and project reporting platform."
+  />
+
+  <meta name="robots" content="index, follow" />
+
+  <link
+    rel="canonical"
+    href="https://www.finthara.com/privacy"
+  />
+
+  {/* Open Graph / Facebook */}
+  <meta property="og:type" content="website" />
+  <meta
+    property="og:title"
+    content="Privacy Policy | Finthara – Data Protection & Privacy"
+  />
+  <meta
+    property="og:description"
+    content="Learn how Finthara handles and protects your personal information and data."
+  />
+  <meta
+    property="og:url"
+    content="https://www.finthara.com/privacy"
+  />
+  <meta property="og:site_name" content="Finthara" />
+  <meta
+    property="og:image"
+    content="https://www.finthara.com/og-image.jpg"
+  />
+
+  {/* Twitter / X */}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta
+    name="twitter:title"
+    content="Privacy Policy | Finthara – Data Protection & Privacy"
+  />
+  <meta
+    name="twitter:description"
+    content="Learn how Finthara handles and protects your personal information and data."
+  />
+  <meta
+    name="twitter:image"
+    content="https://www.finthara.com/og-image.jpg"
+  />
+</Helmet>
+
+
     <div className="min-h-screen bg-background flex flex-col">
       <LandingNavbar />
 
@@ -132,5 +187,6 @@ export default function Privacy() {
 
       <LandingFooter />
     </div>
+    </>
   );
 }

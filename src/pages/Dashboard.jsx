@@ -6,6 +6,7 @@ import { Plus, FileText, Loader2, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import ReportCard from "@/components/report/ReportCard";
 import { LandingNavbar, LandingFooter } from "@/components/landing";
+import { Helmet } from "react-helmet-async";
 
 export default function Dashboard() {
   const [reports, setReports] = useState([]);
@@ -31,6 +32,60 @@ export default function Dashboard() {
   });
 
   return (
+    <>
+    <Helmet>
+  {/* Basic SEO */}
+  <title>Finthara Dashboard | Manage Your CMA & Project Reports</title>
+
+  <meta
+    name="description"
+    content="Access your Finthara dashboard to manage AI-powered CMA reports, bank-ready project reports, financial projections and your account."
+  />
+
+  <meta name="robots" content="noindex, follow" />
+
+  <link
+    rel="canonical"
+    href="https://www.finthara.com/dashboard"
+  />
+
+  {/* Open Graph / Facebook */}
+  <meta property="og:type" content="website" />
+  <meta
+    property="og:title"
+    content="Finthara Dashboard | Manage Your CMA & Project Reports"
+  />
+  <meta
+    property="og:description"
+    content="Access your Finthara dashboard to manage CMA reports, project reports and financial projections."
+  />
+  <meta
+    property="og:url"
+    content="https://www.finthara.com/dashboard"
+  />
+  <meta property="og:site_name" content="Finthara" />
+  <meta
+    property="og:image"
+    content="https://www.finthara.com/og-image.jpg"
+  />
+
+  {/* Twitter / X */}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta
+    name="twitter:title"
+    content="Finthara Dashboard | Manage Your CMA & Project Reports"
+  />
+  <meta
+    name="twitter:description"
+    content="Access your Finthara dashboard to manage CMA reports, project reports and financial projections."
+  />
+  <meta
+    name="twitter:image"
+    content="https://www.finthara.com/og-image.jpg"
+  />
+</Helmet>
+
+
     <div className="min-h-screen bg-background flex flex-col">
       <LandingNavbar />
 
@@ -89,6 +144,7 @@ export default function Dashboard() {
 
       <LandingFooter />
     </div>
+    </>
   );
 }
 
@@ -106,5 +162,6 @@ function EmptyState({ title, desc }) {
         </Button>
       </Link>
     </div>
+    
   );
 }

@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import { LandingNavbar, LandingFooter } from "@/components/landing";
 import { Mail } from "lucide-react";
 import { SUPPORT_EMAIL } from "@/lib/company";
+import { Helmet } from "react-helmet-async";
 
 const UPDATED = "21 October 2026";
 const SUPPORT = SUPPORT_EMAIL;
@@ -27,6 +28,60 @@ function Section({ title, children }) {
 
 export default function RenewalPolicy() {
   return (
+<>
+
+<Helmet>
+  {/* Basic SEO */}
+  <title>Renewal Policy | Finthara – Subscription Terms</title>
+
+  <meta
+    name="description"
+    content="Read Finthara's Renewal Policy to understand subscription renewals, billing cycles, plan continuation and renewal terms for your account."
+  />
+
+  <meta name="robots" content="index, follow" />
+
+  <link
+    rel="canonical"
+    href="https://www.finthara.com/renewal-policy"
+  />
+
+  {/* Open Graph / Facebook */}
+  <meta property="og:type" content="website" />
+  <meta
+    property="og:title"
+    content="Renewal Policy | Finthara – Subscription Terms"
+  />
+  <meta
+    property="og:description"
+    content="Understand Finthara subscription renewals, billing cycles and plan continuation terms."
+  />
+  <meta
+    property="og:url"
+    content="https://www.finthara.com/renewal-policy"
+  />
+  <meta property="og:site_name" content="Finthara" />
+  <meta
+    property="og:image"
+    content="https://www.finthara.com/og-image.jpg"
+  />
+
+  {/* Twitter / X */}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta
+    name="twitter:title"
+    content="Renewal Policy | Finthara – Subscription Terms"
+  />
+  <meta
+    name="twitter:description"
+    content="Understand Finthara subscription renewals, billing cycles and plan continuation terms."
+  />
+  <meta
+    name="twitter:image"
+    content="https://www.finthara.com/og-image.jpg"
+  />
+</Helmet>
+
     <div className="min-h-screen bg-background flex flex-col">
       <LandingNavbar />
 
@@ -129,5 +184,6 @@ export default function RenewalPolicy() {
 
       <LandingFooter />
     </div>
+    </>
   );
 }
