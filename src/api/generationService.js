@@ -31,7 +31,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  */
 export async function generateModel(projectId, purposeAnswers = {}, templateId = null,
                                     refreshInputs = false, instructions = undefined,
-                                    withWordReport = false, onProgress = null) {
+                                    withWordReport = false, onProgress = null,
+                                    targets = null) {
+  // targets: on a REGENERATION, which deliverables to change — ["excel"], ["word"] or
+  // both. Only the AI each one needs is called (see GenerateRequest.targets).
+  const wantsWord = targets ? targets.includes("word") : withWordReport;
   const startRes = await fetch(`${BACKEND_URL}/generate/${projectId}`, {
     method: "POST",
     headers: authHeaders(),
@@ -45,7 +49,8 @@ export async function generateModel(projectId, purposeAnswers = {}, templateId =
       // reasoning), and the workbook does not use a word of it — so it is OFF unless
       // asked for. Without it the Word file still builds, but its Executive Summary,
       // Business Model and References are the sections that never get written.
-      excel_only: !withWordReport,
+      excel_only: !wantsWord,
+      ...(targets ? { targets } : {}),
       // the user's own words about what this report should contain
       ...(instructions !== undefined ? { instructions } : {}),
     }),
@@ -160,7 +165,7 @@ async function streamDownload(projectId, kind) {
   // macro workbook (.xlsm) is never mis-saved as .xlsx — which corrupts it.
   const ct = res.headers.get("Content-Type") || blob.type || "";
   const fallbackExt = kind === "pdf" ? "pdf"
-    : kind !== "excel" ? "docx"
+    : !kind.endsWith("excel") ? "docx"      // "excel" or "versions/2/excel"
     : ct.includes("macroEnabled") ? "xlsm" : "xlsx";
   const name = m ? m[1] : `report.${fallbackExt}`;
 
@@ -224,6 +229,30 @@ async function prepareAndDownload(projectId, kind) {
 }
 
 export const downloadExcel = (projectId) => prepareAndDownload(projectId, "excel");
+
+// ── Report versions ─────────────────────────────────────────────────────────────────
+// Every regeneration keeps the previous report as a version; older versions' files are
+// rebuilt on the server from their own saved data, with no AI call.
+
+/** [{version, created_at, targets, instructions, is_current, has_word_report,
+ *    ai_calls, changed_cells, notes, based_on}], newest first ([] if unavailable). */
+export async function getVersions(projectId) {
+  try {
+    const res = await fetch(`${BACKEND_URL}/generate/${projectId}/versions`, {
+      headers: authHeaders(false),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data?.versions || [];
+  } catch {
+    return [];
+  }
+}
+
+export const downloadVersionExcel = (projectId, version) =>
+  prepareAndDownload(projectId, `versions/${version}/excel`);
+export const downloadVersionWord = (projectId, version) =>
+  streamDownload(projectId, `versions/${version}/word`);
 // The Word report as a PDF — same content as the .docx download, converted on the server.
 export const downloadPdf = (projectId) => prepareAndDownload(projectId, "pdf");
 export const downloadWord = (projectId) => streamDownload(projectId, "word");

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import ReportRenderer from "@/components/report/ReportRenderer";
 import ExcelUploadModal from "@/components/report/ExcelUploadModal";
 import ReviewInputsModal from "@/components/report/ReviewInputsModal";
+import ReportVersions from "@/components/report/ReportVersions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -79,6 +80,7 @@ export default function ReportViewer({ report: initialReport, onBack }) {
   const [isSavingFormat, setIsSavingFormat] = useState(false);
   const [coverUrl, setCoverUrl] = useState("");
   const [showReview, setShowReview] = useState(false);
+  const [versionsKey, setVersionsKey] = useState(0);   // bump to reload the versions list
   const [showDetails, setShowDetails] = useState(false);
   const [isSavingContent, setIsSavingContent] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
@@ -154,24 +156,28 @@ export default function ReportViewer({ report: initialReport, onBack }) {
       else if (kind === "pdf") await downloadPdf(report.id);
       else await downloadExcel(report.id);
     } catch (err) {
-      // 402 means the download is real and ready — the plan just does not include this
-      // format. Calling that "Download failed" reads like the report is broken, which it
-      // is not, so it gets its own wording and a way to act on it.
-      if (err?.needsUpgrade) {
-        toast({
-          title: `${{ word: "Word", pdf: "PDF" }[kind] || "Excel"} export needs a paid plan`,
-          description: err.message,
-          action: (
-            <ToastAction altText="See plans" onClick={() => navigate("/pricing")}>
-              See plans
-            </ToastAction>
-          ),
-        });
-      } else {
-        toast({ title: "Download failed", description: err?.message || "Please try again.", variant: "destructive" });
-      }
+      downloadError(err, kind);
     } finally {
       setDownloading(null);
+    }
+  };
+
+  const downloadError = (err, kind) => {
+    // 402 means the download is real and ready — the plan just does not include this
+    // format. Calling that "Download failed" reads like the report is broken, which it
+    // is not, so it gets its own wording and a way to act on it.
+    if (err?.needsUpgrade) {
+      toast({
+        title: `${{ word: "Word", pdf: "PDF" }[kind] || "Excel"} export needs a paid plan`,
+        description: err.message,
+        action: (
+          <ToastAction altText="See plans" onClick={() => navigate("/pricing")}>
+            See plans
+          </ToastAction>
+        ),
+      });
+    } else {
+      toast({ title: "Download failed", description: err?.message || "Please try again.", variant: "destructive" });
     }
   };
 
@@ -317,11 +323,12 @@ export default function ReportViewer({ report: initialReport, onBack }) {
   };
 
   const regenerateReport = async (changedAnswers = {}, instructions = undefined,
-                                  withWordReport = false) => {
+                                  targets = ["excel"]) => {
     setIsRegenerating(true);
     try {
-      await generateModel(report.id, changedAnswers, null, false, instructions,
-                          withWordReport);
+      // Only the picked deliverables are rebuilt, and only their own AI is called.
+      const result = await generateModel(report.id, changedAnswers, null, false, instructions,
+                                         targets.includes("word"), null, targets);
       const fresh = await reportStorage.get(report.id);
       if (fresh) {
         // Branding lives in the project's answers blob, not on the report row, so the
@@ -336,11 +343,19 @@ export default function ReportViewer({ report: initialReport, onBack }) {
       }
       setShowReview(false);
       refreshRegen();
+      setVersionsKey((k) => k + 1);
+      const what = targets.length === 2 ? "Excel and Word"
+        : targets[0] === "word" ? "Word report" : "Excel workbook";
+      const moved = Object.keys(result?.audit?.changed_cells || {}).length;
+      const notes = (result?.audit?.notes || []).join(" ");
       toast({
-        title: "Report regenerated",
-        description: Object.keys(changedAnswers).length || (instructions || "").trim()
-          ? "Rebuilt with what you asked for."
-          : "Rebuilt from your saved figures — the numbers are unchanged.",
+        title: result?.version ? `Version ${result.version} ready — ${what} regenerated`
+                               : `${what} regenerated`,
+        description: [
+          moved ? `${moved} input figure${moved > 1 ? "s" : ""} changed.` : "",
+          notes,
+          result?.version > 1 ? `Version ${result.version - 1} is kept under Report versions.` : "",
+        ].filter(Boolean).join(" ") || "Rebuilt from your saved figures — the numbers are unchanged.",
       });
     } catch (err) {
       toast({
@@ -651,6 +666,13 @@ FORMATTING RULES:
           </div>
         </div>
       )}
+
+      <ReportVersions
+        projectId={report.id}
+        refreshKey={versionsKey}
+        onDownloadCurrent={handleDownload}
+        onError={downloadError}
+      />
 
       {/* Editable details panel */}
       {showDetails && (
