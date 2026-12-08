@@ -13,7 +13,8 @@ import { getProjectAnswers } from "@/api/generationService";
  * Props:
  *   projectId - the project whose inputs to show
  *   onClose   - () => void
- *   onConfirm - (changedAnswers) => Promise<void>   only the edited fields
+ *   onConfirm - (changedAnswers, instructions, targets) => Promise<void>
+ *               changedAnswers: only the edited fields; targets: ["excel"] | ["word"] | both
  */
 export default function ReviewInputsModal({ projectId, onClose, onConfirm }) {
   const [loading, setLoading] = useState(true);
@@ -21,11 +22,11 @@ export default function ReviewInputsModal({ projectId, onClose, onConfirm }) {
   const [data, setData] = useState(null);
   const [edits, setEdits] = useState({});
   const [instructions, setInstructions] = useState("");
-  // The written report is the one slow, paid call in the pipeline and the workbook does
-  // not use a word of it, so it is opt-in. Off, the Word file still builds — but its
-  // Executive Summary, Business Model and References are exactly the parts that come
-  // from this call, so they come out empty.
-  const [withWordReport, setWithWordReport] = useState(false);
+  // Which deliverables this regeneration changes. The user picks; only the AI each one
+  // needs is called — Excel: the instruction becomes input-figure changes (one quick
+  // call); Word: the written report is rewritten (the slow call). What is not picked is
+  // kept exactly as it is, and the previous version stays downloadable either way.
+  const [pick, setPick] = useState({ excel: true, word: false });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -46,6 +47,9 @@ export default function ReviewInputsModal({ projectId, onClose, onConfirm }) {
   const setField = (key, value) => setEdits((p) => ({ ...p, [key]: value }));
 
   const changedCount = Object.keys(edits).length;
+  // Edited figures ARE workbook inputs, so the workbook is always rebuilt with them.
+  const excelOn = pick.excel || changedCount > 0;
+  const targets = [excelOn && "excel", pick.word && "word"].filter(Boolean);
 
   const confirm = async () => {
     setSaving(true);
@@ -58,7 +62,7 @@ export default function ReviewInputsModal({ projectId, onClose, onConfirm }) {
           ? Number(v)
           : v;
       }
-      await onConfirm(payload, instructions, withWordReport);
+      await onConfirm(payload, instructions, targets);
     } finally {
       setSaving(false);
     }
@@ -112,9 +116,10 @@ export default function ReviewInputsModal({ projectId, onClose, onConfirm }) {
                   Anything you want changed in this report?
                 </label>
                 <p className="text-xs text-muted-foreground mt-0.5 mb-2">
-                  Write it in your own words — for example “show a month-by-month revenue
-                  break-up”, “drop the market research section”, or “explain the DSCR dip in
-                  the early years”.
+                  Write it in your own words, then choose below which report it applies to —
+                  for example “raise the selling price by 10%” or “loan tenure 7 years” for
+                  the Excel, and “keep the summary to one page” or “explain the DSCR dip in the
+                  early years” for the Word report.
                 </p>
                 <textarea
                   id="report-instructions"
@@ -131,25 +136,57 @@ export default function ReviewInputsModal({ projectId, onClose, onConfirm }) {
                 )}
               </div>
 
-              <div className="mb-5 rounded-md border border-border bg-muted/40 px-3 py-2.5">
-                <label htmlFor="with-word-report" className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    id="with-word-report"
-                    type="checkbox"
-                    className="mt-0.5"
-                    checked={withWordReport}
-                    onChange={(e) => setWithWordReport(e.target.checked)}
-                  />
-                  <span>
-                    <span className="text-sm font-semibold">Write the Word report too</span>
-                    <span className="block text-xs text-muted-foreground mt-0.5">
-                      Leave this off and only the Excel workbook is rebuilt — quick, and the
-                      figures are identical either way. Tick it to have the Executive Summary,
-                      Business Model, section commentary and References written as well; that
-                      takes several minutes.
+              {/* Which report(s) to regenerate. Each one calls only its own AI. */}
+              <div className="mb-5">
+                <p className="text-sm font-semibold mb-1.5">Apply the changes to</p>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  <label
+                    htmlFor="regen-excel"
+                    className={`flex items-start gap-2.5 rounded-md border px-3 py-2.5 cursor-pointer ${
+                      excelOn ? "border-primary bg-primary/5" : "border-border bg-muted/40"}`}
+                  >
+                    <input
+                      id="regen-excel"
+                      type="checkbox"
+                      className="mt-0.5"
+                      checked={excelOn}
+                      disabled={changedCount > 0}
+                      onChange={(e) => setPick((p) => ({ ...p, excel: e.target.checked }))}
+                    />
+                    <span>
+                      <span className="text-sm font-semibold">Excel workbook</span>
+                      <span className="block text-xs text-muted-foreground mt-0.5">
+                        Your instruction is turned into changes to the input figures, and every
+                        sheet recalculates from them. Quick.
+                        {changedCount > 0 && " Always on when you edit a figure below."}
+                      </span>
                     </span>
-                  </span>
-                </label>
+                  </label>
+                  <label
+                    htmlFor="regen-word"
+                    className={`flex items-start gap-2.5 rounded-md border px-3 py-2.5 cursor-pointer ${
+                      pick.word ? "border-primary bg-primary/5" : "border-border bg-muted/40"}`}
+                  >
+                    <input
+                      id="regen-word"
+                      type="checkbox"
+                      className="mt-0.5"
+                      checked={pick.word}
+                      onChange={(e) => setPick((p) => ({ ...p, word: e.target.checked }))}
+                    />
+                    <span>
+                      <span className="text-sm font-semibold">Word report</span>
+                      <span className="block text-xs text-muted-foreground mt-0.5">
+                        The written report is rewritten with your instruction — Executive
+                        Summary, section commentary and the rest. Takes several minutes.
+                      </span>
+                    </span>
+                  </label>
+                </div>
+                <p className="text-xs text-muted-foreground mt-1.5">
+                  Whatever you do not tick stays exactly as it is, and the current version is
+                  kept — you can still download it after regenerating.
+                </p>
               </div>
 
               <p className="text-sm font-semibold mb-1">Your figures</p>
@@ -196,17 +233,21 @@ export default function ReviewInputsModal({ projectId, onClose, onConfirm }) {
         <div className="border-t px-5 py-3 flex items-center justify-between">
           <span className="text-xs text-muted-foreground">
             {(() => {
-              const askChanged = instructions.trim() !== (data?.instructions || "").trim();
-              const doc = withWordReport ? " · Word report included" : " · workbook only";
-              if (changedCount && askChanged) return `${changedCount} field(s) changed + your instructions${doc}`;
-              if (changedCount) return `${changedCount} field${changedCount > 1 ? "s" : ""} changed${doc}`;
-              if (askChanged) return `Your instructions will be applied${doc}`;
-              return `Nothing changed — the report will rebuild with the same figures${doc}`;
+              if (!targets.length) return "Tick the Excel workbook, the Word report, or both.";
+              const ask = instructions.trim();
+              const where = targets.length === 2 ? "Excel + Word"
+                : targets[0] === "excel" ? "Excel only" : "Word only";
+              const parts = [];
+              if (changedCount) parts.push(`${changedCount} figure${changedCount > 1 ? "s" : ""} edited`);
+              if (ask) parts.push(`instruction applied to ${where}`);
+              if (!parts.length) return `Nothing changed — ${where} rebuilds with the same figures`;
+              return `${parts.join(" + ")} · ${where}`;
             })()}
           </span>
           <div className="flex gap-2">
             <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
-            <Button onClick={confirm} disabled={loading || saving} className="gap-2">
+            <Button onClick={confirm} disabled={loading || saving || !targets.length}
+                    className="gap-2">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
               Regenerate Report
             </Button>
