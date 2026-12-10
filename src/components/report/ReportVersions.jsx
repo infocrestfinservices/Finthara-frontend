@@ -41,12 +41,15 @@ function cellName(key) {
 
 export default function ReportVersions({ projectId, refreshKey, onDownloadCurrent, onError }) {
   const [versions, setVersions] = useState([]);
-  const [open, setOpen] = useState(false);
+  // Open by default: the downloads of every version stay in view.
+  const [open, setOpen] = useState(true);
   const [busy, setBusy] = useState(null);       // "3-excel" etc.
 
   useEffect(() => {
     let cancelled = false;
-    getVersions(projectId).then((v) => !cancelled && setVersions(v));
+    // Oldest first: Version 1 on top, each regeneration listed under it.
+    getVersions(projectId).then((v) => !cancelled
+      && setVersions([...(v || [])].sort((a, b) => a.version - b.version)));
     return () => { cancelled = true; };
   }, [projectId, refreshKey]);
 
@@ -68,7 +71,7 @@ export default function ReportVersions({ projectId, refreshKey, onDownloadCurren
   };
 
   return (
-    <div className="bg-card border rounded-xl mb-4">
+    <div className="bg-card border rounded-xl mt-4">
       <button
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between px-5 py-3 text-left"

@@ -667,13 +667,6 @@ FORMATTING RULES:
         </div>
       )}
 
-      <ReportVersions
-        projectId={report.id}
-        refreshKey={versionsKey}
-        onDownloadCurrent={handleDownload}
-        onError={downloadError}
-      />
-
       {/* Editable details panel */}
       {showDetails && (
         <div className="bg-card border rounded-xl p-5 mb-4">
@@ -900,6 +893,15 @@ FORMATTING RULES:
           )}
         </div>
       </div>
+
+      {/* Every version of this report, below the report itself: Version 1 first, then
+          each regeneration under it. */}
+      <ReportVersions
+        projectId={report.id}
+        refreshKey={versionsKey}
+        onDownloadCurrent={handleDownload}
+        onError={downloadError}
+      />
 
       <BuyRegenerationDialog
         open={showBuyRegen}
