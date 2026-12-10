@@ -501,6 +501,33 @@ function jsonSpans(text) {
  * message, and the report never generated because `ready` was never seen. Both shapes are
  * accepted now, and whichever one is found is stripped from what the user sees.
  */
+// The intake chat as the client wrote it: each answer with the question it replied to
+// (questions trimmed, answers kept whole), capped so it cannot swell the model prompts.
+const CLIENT_BRIEF_MAX = 9000;
+const QUESTION_MAX = 160;
+
+function buildClientBrief(messages) {
+  const lines = [];
+  let lastQuestion = "";
+  for (const m of messages || []) {
+    const text = String(m?.content || "").trim();
+    if (!text) continue;
+    if (m.role === "user") {
+      lines.push(lastQuestion ? `Q: ${lastQuestion}\nA: ${text}` : `A: ${text}`);
+    } else {
+      lastQuestion = text.replace(/\s+/g, " ");
+      if (lastQuestion.length > QUESTION_MAX) lastQuestion = "…" + lastQuestion.slice(-QUESTION_MAX);
+    }
+  }
+  let brief = lines.join("\n\n");
+  if (brief.length > CLIENT_BRIEF_MAX) {
+    // Over the cap: drop the questions first, the client's own figures last.
+    brief = lines.map((l) => l.replace(/^Q: [^\n]*\n/, "")).join("\n\n");
+    if (brief.length > CLIENT_BRIEF_MAX) brief = brief.slice(0, CLIENT_BRIEF_MAX);
+  }
+  return brief;
+}
+
 function readControlBlock(response) {
   const text = String(response || "");
   const fenced = text.match(/```json\s*([\s\S]*?)\s*```/i);
@@ -639,6 +666,17 @@ export default function CreateReport() {
           parsed.data.purpose_answers = {
             ...(parsed.data.purpose_answers || {}),
             real_estate_model: "residential",
+          };
+        }
+        // The control block keeps only a handful of summary keys, so every figure the
+        // client typed beyond them (cost per unit, headcount, rent, interest rate, tenure,
+        // holding days, asset list, constitution...) never reached the model that fills
+        // the workbook, and it guessed them instead. Send the client's own words with it.
+        const clientBrief = buildClientBrief(newMessages);
+        if (clientBrief) {
+          parsed.data.purpose_answers = {
+            ...(parsed.data.purpose_answers || {}),
+            client_brief: clientBrief,
           };
         }
         setCollectedData(parsed.data);
