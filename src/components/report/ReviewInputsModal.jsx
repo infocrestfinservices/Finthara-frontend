@@ -16,6 +16,9 @@ import { getProjectAnswers } from "@/api/generationService";
  *   onConfirm - (changedAnswers, instructions, targets) => Promise<void>
  *               changedAnswers: only the edited fields; targets: ["excel"] | ["word"] | both
  */
+// The instruction talks about the written report (same test as the server's _WORD_ASK).
+const WORD_ASK = /\bword\b|\bnarrative\b|\bdocx?\b|written report|\bpdf\b/i;
+
 export default function ReviewInputsModal({ projectId, onClose, onConfirm }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -187,6 +190,15 @@ export default function ReviewInputsModal({ projectId, onClose, onConfirm }) {
                   Whatever you do not tick stays exactly as it is, and the current version is
                   kept — you can still download it after regenerating.
                 </p>
+                {/* The instruction talks about the written report, but only the workbook is
+                    being rebuilt: say so BEFORE the run, not after it. */}
+                {!pick.word && WORD_ASK.test(instructions) && (
+                  <p className="text-xs mt-2 rounded-md border border-amber-300 bg-amber-50 text-amber-900 px-3 py-2">
+                    Your instruction mentions the Word report, but only the Excel workbook is
+                    ticked. Tick the Word report too, or the Word file keeps the earlier
+                    version's text and figures.
+                  </p>
+                )}
               </div>
 
               <p className="text-sm font-semibold mb-1">Your figures</p>
