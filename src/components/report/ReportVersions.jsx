@@ -35,6 +35,13 @@ function when(iso) {
                                        hour: "numeric", minute: "2-digit" });
 }
 
+// How each point of the instruction came out (server: _checked_points).
+const POINT_MARK = {
+  done: { icon: "✓", label: "done", cls: "text-emerald-600" },
+  partly: { icon: "◐", label: "partly done", cls: "text-amber-600" },
+  "not done": { icon: "✗", label: "not done", cls: "text-red-600" },
+};
+
 function cellName(key) {
   return String(key).split("!")[1] || key;
 }
@@ -135,6 +142,35 @@ export default function ReportVersions({ projectId, refreshKey, onDownloadCurren
                     </Button>
                   </div>
                 </div>
+
+                {(v.points || []).length > 0 && (
+                  <div className="mt-2 rounded-md border bg-muted/30 px-3 py-2">
+                    <p className="text-xs font-semibold mb-1">Your instruction, point by point</p>
+                    <ul className="space-y-1">
+                      {v.points.map((p, i) => {
+                        const mark = POINT_MARK[p.status] || POINT_MARK["not done"];
+                        return (
+                          <li key={i} className="text-xs flex gap-2">
+                            <span className={`font-bold flex-shrink-0 ${mark.cls}`}
+                                  title={mark.label}>{mark.icon}</span>
+                            <span>
+                              {p.point}
+                              <span className="text-muted-foreground"> — {mark.label}</span>
+                              {(p.cells || []).length > 0 && (
+                                <span className="text-muted-foreground">
+                                  {" "}({p.cells.map(cellName).join(", ")})
+                                </span>
+                              )}
+                              {p.reason && p.status !== "done" && (
+                                <span className="block text-muted-foreground">{p.reason}</span>
+                              )}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
 
                 {(cells.length > 0 || (v.notes || []).length > 0 || (v.ai_calls || []).length > 0) && (
                   <div className="mt-2 space-y-1 text-xs">
