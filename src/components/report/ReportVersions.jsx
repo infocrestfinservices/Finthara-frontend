@@ -39,6 +39,7 @@ function when(iso) {
 const POINT_MARK = {
   done: { icon: "✓", label: "done", cls: "text-emerald-600" },
   partly: { icon: "◐", label: "partly done", cls: "text-amber-600" },
+  "in Word": { icon: "✎", label: "written into the Word report", cls: "text-sky-600" },
   "not done": { icon: "✗", label: "not done", cls: "text-red-600" },
 };
 
