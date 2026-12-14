@@ -43,6 +43,17 @@ const POINT_MARK = {
   "not done": { icon: "✗", label: "not done", cls: "text-red-600" },
 };
 
+// "6 of 8 done · 1 in the Word report · 1 not done": the count a client checks first.
+function pointSummary(points) {
+  const n = { done: 0, partly: 0, "in Word": 0, "not done": 0 };
+  for (const p of points) n[POINT_MARK[p.status] ? p.status : "not done"] += 1;
+  const parts = [`${n.done} of ${points.length} done`];
+  if (n["in Word"]) parts.push(`${n["in Word"]} in the Word report`);
+  if (n.partly) parts.push(`${n.partly} partly done`);
+  if (n["not done"]) parts.push(`${n["not done"]} not done`);
+  return parts.join(" · ");
+}
+
 function cellName(key) {
   return String(key).split("!")[1] || key;
 }
@@ -145,9 +156,11 @@ export default function ReportVersions({ projectId, refreshKey, onDownloadCurren
                 </div>
 
                 {(v.points || []).length > 0 && (
-                  <div className="mt-2 rounded-md border bg-muted/30 px-3 py-2">
-                    <p className="text-xs font-semibold mb-1">Your instruction, point by point</p>
-                    <ul className="space-y-1">
+                  <details open className="mt-2 rounded-md border bg-muted/30 px-3 py-2">
+                    <summary className="text-xs font-semibold cursor-pointer select-none">
+                      Your instruction, point by point: {pointSummary(v.points)}
+                    </summary>
+                    <ul className="space-y-1 mt-1">
                       {v.points.map((p, i) => {
                         const mark = POINT_MARK[p.status] || POINT_MARK["not done"];
                         return (
@@ -170,7 +183,7 @@ export default function ReportVersions({ projectId, refreshKey, onDownloadCurren
                         );
                       })}
                     </ul>
-                  </div>
+                  </details>
                 )}
 
                 {(cells.length > 0 || (v.notes || []).length > 0 || (v.ai_calls || []).length > 0) && (
